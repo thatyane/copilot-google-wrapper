@@ -1,36 +1,64 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Copilot Search
 
-## Getting Started
+Aplicativo web em **Next.js + TypeScript** com visual inspirado no Google, funcionando como um **wrapper server-side para a API de inferencia do GitHub Models/Copilot**. O token fica no backend e nunca vai para o navegador.
 
-First, run the development server:
+## O que o projeto entrega
+
+- homepage com identidade de buscador
+- campo central de busca/pergunta
+- fluxo de conversa com historico
+- rota `/api/chat` protegendo o token no servidor
+- integracao com `https://models.github.ai/inference/chat/completions`
+- configuracao simples por `.env.local`
+
+## Configuracao
+
+1. Crie o arquivo `.env.local` com base no `.env.example`.
+2. Preencha seu token do GitHub.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env.local
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Edite o `.env.local` e configure pelo menos:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+GITHUB_TOKEN=seu_token_aqui
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+> **Importante:** nao publique o projeto com a chave real. O token pode consumir muitos tokens/model requests, entao use com cuidado.
 
-## Learn More
+## Rodando localmente
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm install
+npm run dev
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Abra [http://localhost:3000](http://localhost:3000).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Como funciona
 
-## Deploy on Vercel
+1. O frontend envia o historico da conversa para `/api/chat`.
+2. A rota do Next.js adiciona o prompt de sistema e chama o endpoint do GitHub Models.
+3. O backend devolve apenas a resposta textual para a interface.
+4. O token fica restrito ao ambiente do servidor.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Estrutura principal
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `src/app/page.tsx`: interface inspirada no Google e fluxo de chat
+- `src/app/api/chat/route.ts`: endpoint interno do app
+- `src/lib/github-models.ts`: cliente server-side para GitHub Models
+- `.env.example`: variaveis de ambiente necessarias
+
+## Sugestao para apresentacao
+
+- mostre a tela inicial parecida com buscador
+- explique que o token nao sai do servidor
+- faca uma pergunta tecnica e mostre a resposta do modelo
+- destaque o cuidado com custo e seguranca do `.env.local`
+
+## Referencias
+
+- [Next.js](https://nextjs.org/docs)
+- [GitHub Models REST API](https://docs.github.com/en/rest/models/inference?apiVersion=2022-11-28)
